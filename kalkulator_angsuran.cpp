@@ -1,7 +1,8 @@
-#include <iomanip>
 #include <iostream>
+#include <numeric>
 #include <tuple>
 #include <vector>
+#include <format>
 
 std::tuple<double, double, double>
 hitungBungaFlat(const double pokokPinjaman, const double bungaPersenPerBulan,
@@ -32,8 +33,34 @@ hitungBungaEfektif(const double pokokPinjaman, const double bungaPersenPerBulan,
           semuaTotalAngsuranPerBulan};
 }
 
-double bungaPerBulanKePerTahun(double bungaPersenPerTahun, int tenorBulan) {
+double bungaPerTahunKePerBulan(double bungaPersenPerTahun, int tenorBulan) {
   return (bungaPersenPerTahun / tenorBulan) / 100.0;
+}
+
+void bungaFlat(double pokokPinjaman, double bungaPersenPerTahun, int tenorBulan) {
+  auto [angsuranPokokPerBulan, bungaPerBulan, totalAngsuranPerBulan] =
+      hitungBungaFlat(pokokPinjaman, bungaPerTahunKePerBulan(bungaPersenPerTahun, tenorBulan), tenorBulan);
+  std::cout << std::format("{:^16} {:^16} {:^16} {:>12}\n",
+                           "Pokok Per Bulan", "Bunga Per Bulan", "Total Per Bulan", "TOTAL");
+  std::cout << std::format("{:=<60}\n", "");
+  std::cout << std::format("{:^16.2f} {:^16.2f} {:^16.2f} {:>12.2f}\n",
+                           angsuranPokokPerBulan, bungaPerBulan, totalAngsuranPerBulan, (totalAngsuranPerBulan * tenorBulan));
+}
+
+void bungaEfektif(double pokokPinjaman, double bungaPersenPerTahun, int tenorBulan) {
+  auto [angsuranPokokPerBulan, semuaBungaPerBulan, semuaTotalAngsuranPerBulan] =
+      hitungBungaEfektif(pokokPinjaman, bungaPerTahunKePerBulan(bungaPersenPerTahun, tenorBulan), tenorBulan);
+  std::cout << std::format("{:^16} {:^16} {:^16}\n",
+                           "Bulan", "Bunga Per Bulan", "Total Per Bulan");
+  std::cout << std::format("{:=<60}\n", "");
+  size_t totalBaris = std::min(semuaBungaPerBulan.size(), semuaTotalAngsuranPerBulan.size());
+
+  for (size_t i = 0; i < totalBaris; ++i) {
+    std::cout << std::format("{:^16} {:^16.2f} {:^16.2f}\n", i+1, semuaBungaPerBulan[i], semuaTotalAngsuranPerBulan[i]);
+  }
+  std::cout << std::format("{:=<60}\n", "");
+  double totalAngsuran = std::accumulate(semuaTotalAngsuranPerBulan.begin(), semuaTotalAngsuranPerBulan.end(), 0);
+  std::cout << std::format("{:<15} {:12.2f} | {:>15} {:>12.2f}\n", "Pokok Per Bulan:", angsuranPokokPerBulan, "Total Angsuran:", totalAngsuran);
 }
 
 int main() {
@@ -51,32 +78,10 @@ int main() {
   std::cin >> bungaPersenPerTahun;
   std::cout << "Masukan tenonta: ";
   std::cin >> tenorBulan;
-
-  double bungaPersenPerBulan =
-      bungaPerBulanKePerTahun(bungaPersenPerTahun, tenorBulan);
-
+  
   if (pilihanMenu == 1) {
-    auto [angsuranPokokPerBulan, bungaPerBulan, totalAngsuranPerBulan] =
-        hitungBungaFlat(pokokPinjaman, bungaPersenPerBulan, tenorBulan);
-
-    std::cout << std::fixed << std::setprecision(2);
-    std::cout << angsuranPokokPerBulan << "\n"
-              << bungaPerBulan << "\n"
-              << totalAngsuranPerBulan;
+    bungaFlat(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
   } else {
-    auto [angsuranPokokPerBulan, semuaBungaPerBulan,
-          semuaTotalAngsuranPerBulan] =
-        hitungBungaEfektif(pokokPinjaman, bungaPersenPerBulan, tenorBulan);
-
-    std::cout << std::fixed << std::setprecision(2);
-    std::cout << "angsuran pokok per bulan: " << angsuranPokokPerBulan << "\n";
-    for (int i = 0; i < (int)semuaBungaPerBulan.size(); i++) {
-      std::cout << "bunga bulan ke-" << i + 1 << ": " << semuaBungaPerBulan[i]
-                << "\n";
-    }
-    for (int i = 0; i < (int)semuaTotalAngsuranPerBulan.size(); i++) {
-      std::cout << "total angsuran ke-" << i + 1 << ": "
-                << semuaTotalAngsuranPerBulan[i] << "\n";
-    }
+    bungaEfektif(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
   }
 }
