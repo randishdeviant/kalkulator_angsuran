@@ -37,8 +37,8 @@ double bungaPerTahunKePerBulan(double bungaPersenPerTahun) {
   return (bungaPersenPerTahun / 12) / 100.0;
 }
 
-void bungaFlat(double pokokPinjaman, double bungaPersenPerTahun,
-               int tenorBulan) {
+void cetakBungaFlat(double pokokPinjaman, double bungaPersenPerTahun,
+                    int tenorBulan) {
   auto [angsuranPokokPerBulan, bungaPerBulan, totalAngsuranPerBulan] =
       hitungBungaFlat(pokokPinjaman,
                       bungaPerTahunKePerBulan(bungaPersenPerTahun), tenorBulan);
@@ -51,8 +51,8 @@ void bungaFlat(double pokokPinjaman, double bungaPersenPerTahun,
                            (totalAngsuranPerBulan * tenorBulan));
 }
 
-void bungaEfektif(double pokokPinjaman, double bungaPersenPerTahun,
-                  int tenorBulan) {
+void cetakBungaEfektif(double pokokPinjaman, double bungaPersenPerTahun,
+                       int tenorBulan) {
   auto [angsuranPokokPerBulan, semuaBungaPerBulan, semuaTotalAngsuranPerBulan] =
       hitungBungaEfektif(pokokPinjaman,
                          bungaPerTahunKePerBulan(bungaPersenPerTahun),
@@ -88,7 +88,7 @@ int main() {
             << "menu: ";
   std::cin >> pilihanMenu;
 
-  if (!std::cin || pilihanMenu > 2) {
+  if (!std::cin || pilihanMenu < 1 || pilihanMenu > 2) {
     std::cerr << "Error (Menu): pilhan tidak valid.";
     return 1;
   }
@@ -117,8 +117,8 @@ int main() {
   }
 
   if (pilihanMenu == 1) {
-    bungaFlat(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
+    cetakBungaFlat(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
   } else if (pilihanMenu == 2) {
-    bungaEfektif(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
+    cetakBungaEfektif(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
   }
 }
