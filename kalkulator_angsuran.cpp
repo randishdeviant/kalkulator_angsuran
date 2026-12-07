@@ -33,16 +33,15 @@ hitungBungaEfektif(const double pokokPinjaman, const double bungaPersenPerBulan,
           semuaTotalAngsuranPerBulan};
 }
 
-double bungaPerTahunKePerBulan(double bungaPersenPerTahun, int tenorBulan) {
-  return (bungaPersenPerTahun / tenorBulan) / 100.0;
+double bungaPerTahunKePerBulan(double bungaPersenPerTahun) {
+  return (bungaPersenPerTahun / 12) / 100.0;
 }
 
 void bungaFlat(double pokokPinjaman, double bungaPersenPerTahun,
                int tenorBulan) {
   auto [angsuranPokokPerBulan, bungaPerBulan, totalAngsuranPerBulan] =
       hitungBungaFlat(pokokPinjaman,
-                      bungaPerTahunKePerBulan(bungaPersenPerTahun, tenorBulan),
-                      tenorBulan);
+                      bungaPerTahunKePerBulan(bungaPersenPerTahun), tenorBulan);
   std::cout << std::format("{:^16} {:^16} {:^16} {:>12}\n", "Pokok Per Bulan",
                            "Bunga Per Bulan", "Total Per Bulan", "TOTAL");
   std::cout << std::format("{:=<60}\n", "");
@@ -55,9 +54,9 @@ void bungaFlat(double pokokPinjaman, double bungaPersenPerTahun,
 void bungaEfektif(double pokokPinjaman, double bungaPersenPerTahun,
                   int tenorBulan) {
   auto [angsuranPokokPerBulan, semuaBungaPerBulan, semuaTotalAngsuranPerBulan] =
-      hitungBungaEfektif(
-          pokokPinjaman,
-          bungaPerTahunKePerBulan(bungaPersenPerTahun, tenorBulan), tenorBulan);
+      hitungBungaEfektif(pokokPinjaman,
+                         bungaPerTahunKePerBulan(bungaPersenPerTahun),
+                         tenorBulan);
   std::cout << std::format("{:^16} {:^16} {:^16}\n", "Bulan", "Bunga Per Bulan",
                            "Total Per Bulan");
   std::cout << std::format("{:=<60}\n", "");
@@ -71,7 +70,7 @@ void bungaEfektif(double pokokPinjaman, double bungaPersenPerTahun,
   }
   std::cout << std::format("{:=<60}\n", "");
   double totalAngsuran = std::accumulate(semuaTotalAngsuranPerBulan.begin(),
-                                         semuaTotalAngsuranPerBulan.end(), 0);
+                                         semuaTotalAngsuranPerBulan.end(), 0.0);
   std::cout << std::format("{:<15} {:12.2f} | {:>15} {:>12.2f}\n",
                            "Pokok Per Bulan:", angsuranPokokPerBulan,
                            "Total Angsuran:", totalAngsuran);
@@ -89,16 +88,37 @@ int main() {
             << "menu: ";
   std::cin >> pilihanMenu;
 
+  if (!std::cin || pilihanMenu > 2) {
+    std::cerr << "Error (Menu): pilhan tidak valid.";
+    return 1;
+  }
+
   std::cout << "Masukan pinjaman/Angsuran Anda: ";
   std::cin >> pokokPinjaman;
+  if (!std::cin || pokokPinjaman <= 0) {
+    std::cerr
+        << "Error (Input): Pokok pinjaman harus berupa angka dan lebih dari 0.";
+    return 1;
+  }
+
   std::cout << "Masukan bunga pertahunnya (persen, contoh: 12): ";
   std::cin >> bungaPersenPerTahun;
+  if (!std::cin || bungaPersenPerTahun < 0) {
+    std::cerr << "Error (Input): Bunga pertahun harus berupa angka dan tidak "
+                 "boleh negatif.";
+    return 1;
+  }
+
   std::cout << "Masukan tenor (dalam bulan): ";
   std::cin >> tenorBulan;
+  if (!std::cin || tenorBulan <= 0) {
+    std::cerr << "Error (input): Tenor harus berupa angka dan lebih dari 0.";
+    return 1;
+  }
 
   if (pilihanMenu == 1) {
     bungaFlat(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
-  } else {
+  } else if (pilihanMenu == 2) {
     bungaEfektif(pokokPinjaman, bungaPersenPerTahun, tenorBulan);
   }
 }
